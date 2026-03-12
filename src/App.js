@@ -1,94 +1,112 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Shield, Router, Cpu, Wifi, Power } from 'lucide-react';
-import { NetworkPhysics } from './Network_Logic';
+import { Shield, Router, Cpu, Wifi, Power, Activity, AlertTriangle } from 'lucide-react';
 
-export default function SkyscraperNet() {
-  const [isOn, setIsOn] = useState(false);
-  const [view, setView] = useState('office'); // 'office' or 'system'
+// Logic Engine
+const NetworkPhysics = {
+  calculateLatency: (floor) => (2 + floor * 0.1 + Math.random() * 5).toFixed(2),
+  calculateThreat: (isBreached) => isBreached ? (Math.random() * 40 + 60).toFixed(0) : (Math.random() * 2).toFixed(0)
+};
+
+export default function App() {
+  const [isPowered, setIsPowered] = useState(false);
+  const [isBreached, setIsBreached] = useState(false);
+  const [activeFloor, setActiveFloor] = useState(0);
+
+  // Simulate data flow
+  useEffect(() => {
+    if (isPowered) {
+      const interval = setInterval(() => {
+        setActiveFloor(prev => (prev + 1) % 51);
+      }, 100);
+      return () => clearInterval(interval);
+    }
+  }, [isPowered]);
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white font-sans p-8">
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans p-4 md:p-8">
       {/* Header */}
-      <header className="flex justify-between items-center mb-12">
+      <header className="flex justify-between items-center mb-12 max-w-6xl mx-auto">
         <div>
-          <h1 className="text-4xl font-black tracking-tighter italic">SKYSCRAPER-NET v1.0</h1>
-          <p className="text-slate-400">Principal Architect Dashboard</p>
+          <h1 className="text-3xl font-black italic tracking-tighter text-cyan-400">SKYSCRAPER-NET <span className="text-slate-500 text-sm not-italic">v1.0</span></h1>
+          <p className="text-xs text-slate-500 font-bold uppercase tracking-widest">Digital Twin Infrastructure</p>
         </div>
+        
         <button 
-          onClick={() => setIsOn(!isOn)}
-          className={`p-4 rounded-full transition-all ${isOn ? 'bg-green-500 shadow-[0_0_20px_rgba(34,197,94,0.6)]' : 'bg-red-500'}`}
+          onClick={() => setIsPowered(!isPowered)}
+          className={`group flex items-center gap-3 px-6 py-3 rounded-full font-bold transition-all ${isPowered ? 'bg-cyan-500 text-slate-950 shadow-[0_0_20px_rgba(6,182,212,0.5)]' : 'bg-slate-800 text-slate-400'}`}
         >
-          <Power size={32} />
+          <Power size={18} className={isPowered ? 'animate-pulse' : ''} />
+          {isPowered ? 'SYSTEM ONLINE' : 'SYSTEM OFFLINE'}
         </button>
       </header>
 
-      <main className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left: Building Visualization */}
-        <section className="lg:col-span-2 bg-slate-800 rounded-3xl p-6 border border-slate-700 relative overflow-hidden">
-          <div className="flex gap-4 mb-6">
-            <button onClick={() => setView('office')} className={`px-4 py-2 rounded-lg ${view === 'office' ? 'bg-blue-600' : 'bg-slate-700'}`}>Office Perspective</button>
-            <button onClick={() => setView('system')} className={`px-4 py-2 rounded-lg ${view === 'system' ? 'bg-blue-600' : 'bg-slate-700'}`}>System Perspective</button>
+      <main className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        {/* Left Panel: Stats */}
+        <div className="space-y-6">
+          <div className="p-6 bg-slate-900/50 border border-slate-800 rounded-3xl">
+            <h3 className="text-xs font-black text-slate-500 uppercase mb-4">Network Health</h3>
+            <div className="flex items-baseline gap-2">
+              <span className="text-4xl font-mono font-black text-cyan-400">{isPowered ? NetworkPhysics.calculateLatency(activeFloor) : '0.00'}</span>
+              <span className="text-slate-500 font-bold">ms Latency</span>
+            </div>
           </div>
 
-          {view === 'office' ? (
-            <div className="h-[600px] flex flex-col-reverse justify-between border-x-4 border-slate-600 mx-auto w-48 relative">
-              {[...Array(10)].map((_, i) => (
-                <div key={i} className="h-12 border-b border-slate-700 flex items-center justify-center text-[10px] text-slate-500">
-                  FLOOR {i + 1}
-                  {isOn && (
-                    <motion.div 
-                      animate={{ y: [-20, -500], opacity: [0, 1, 0] }}
-                      transition={{ duration: 3, repeat: Infinity, delay: i * 0.3 }}
-                      className="absolute w-2 h-2 bg-cyan-400 rounded-full shadow-[0_0_10px_cyan]"
-                    />
-                  )}
+          <div className={`p-6 rounded-3xl border transition-all ${isBreached ? 'bg-red-950/40 border-red-500' : 'bg-slate-900/50 border-slate-800'}`}>
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest">Security Protocol</h3>
+              <button 
+                onClick={() => setIsBreached(!isBreached)}
+                className={`text-[10px] px-2 py-1 rounded font-bold ${isBreached ? 'bg-red-500 text-white' : 'bg-slate-700 text-slate-300'}`}
+              >
+                {isBreached ? "TERMINATE ATTACK" : "SIMULATE BREACH"}
+              </button>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className={`text-4xl font-mono font-black ${isBreached ? 'text-red-500 animate-pulse' : 'text-green-400'}`}>
+                {NetworkPhysics.calculateThreat(isBreached)}%
+              </span>
+              <span className="text-slate-500 font-bold uppercase text-xs">Threat Level</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Center Panel: The Building */}
+        <div className="lg:col-span-1 flex flex-col items-center justify-end h-[600px] bg-slate-900/20 rounded-3xl border border-slate-800/50 relative overflow-hidden">
+           <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(#1e293b 1px, transparent 1px)', backgroundSize: '20px 20px' }}></div>
+           
+           {/* Skyscraper Structure */}
+           <div className="relative w-32 bg-slate-800/40 border-x-2 border-t-2 border-slate-700 rounded-t-lg flex flex-col-reverse p-1 gap-px">
+              {[...Array(51)].map((_, i) => (
+                <div key={i} className={`h-2 w-full rounded-sm transition-colors duration-300 ${isPowered && activeFloor === i ? (isBreached && i < 15 ? 'bg-red-500 shadow-[0_0_10px_#ef4444]' : 'bg-cyan-400 shadow-[0_0_10px_#22d3ee]') : 'bg-slate-700/30'}`}>
+                  {i === 0 && <div className="absolute -left-12 bottom-0 text-[10px] font-bold text-cyan-500">MDF BASEMENT</div>}
+                  {i === 50 && <div className="absolute -left-12 top-0 text-[10px] font-bold text-slate-500">PENTHOUSE</div>}
                 </div>
               ))}
-              <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 text-cyan-400 font-bold">MDF BASEMENT</div>
-            </div>
-          ) : (
-            <div className="h-full flex flex-col items-center justify-center space-y-8">
-              <h3 className="text-xl font-mono text-yellow-400 underline">Packet Journey (TCP Handshake)</h3>
-              {NetworkPhysics.handshakeSteps.map((step, index) => (
-                <motion.div 
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={isOn ? { opacity: 1, x: 0 } : {}}
-                  transition={{ delay: index * 0.5 }}
-                  key={step}
-                  className="bg-slate-700 p-4 rounded-xl border-l-4 border-yellow-500 w-64"
-                >
-                  {step}
-                </motion.div>
-              ))}
-            </div>
-          )}
-        </section>
+           </div>
+        </div>
 
-        {/* Right: Component Status */}
-        <aside className="space-y-4">
-          <StatusCard icon={<Router />} title="Edge Router" status={isOn ? "Online" : "Offline"} color="blue" />
-          <StatusCard icon={<Shield />} title="Firewall" status={isOn ? "Filtering" : "Offline"} color="orange" />
-          <StatusCard icon={<Wifi />} title="WAPs (50)" status={isOn ? "Broadcasting" : "Offline"} color="purple" />
-          <div className="p-6 bg-slate-800 rounded-2xl border border-slate-700 mt-8">
-            <h4 className="text-sm font-bold text-slate-400 uppercase mb-4">Live Telemetry</h4>
-            <p className="font-mono text-2xl text-green-400">{isOn ? NetworkPhysics.calculateLatency(45) : "0"} ms</p>
-            <p className="text-xs text-slate-500">Avg. Latency (Top Floor)</p>
-          </div>
-        </aside>
+        {/* Right Panel: Topology */}
+        <div className="p-6 bg-slate-900/50 border border-slate-800 rounded-3xl">
+           <h3 className="text-xs font-black text-slate-500 uppercase mb-6 text-center underline decoration-cyan-500/50 underline-offset-8">Active Infrastructure</h3>
+           <div className="space-y-8">
+              <div className="flex items-center gap-4 text-slate-300">
+                <div className="p-3 bg-slate-800 rounded-xl"><Router size={20}/></div>
+                <div><p className="font-bold text-sm">Core Switch</p><p className="text-[10px] text-slate-500 uppercase">Cisco Nexus 9000</p></div>
+              </div>
+              <div className="flex items-center gap-4 text-slate-300">
+                <div className="p-3 bg-slate-800 rounded-xl"><Shield size={20}/></div>
+                <div><p className="font-bold text-sm">Firewall</p><p className="text-[10px] text-slate-500 uppercase">Palo Alto PA-Series</p></div>
+              </div>
+              <div className="flex items-center gap-4 text-slate-300">
+                <div className="p-3 bg-slate-800 rounded-xl"><Wifi size={20}/></div>
+                <div><p className="font-bold text-sm">WAPs</p><p className="text-[10px] text-slate-500 uppercase">Ubiquiti UniFi 6</p></div>
+              </div>
+           </div>
+        </div>
+
       </main>
-    </div>
-  );
-}
-
-function StatusCard({ icon, title, status, color }) {
-  return (
-    <div className="flex items-center p-4 bg-slate-800 rounded-2xl border border-slate-700">
-      <div className={`p-3 rounded-xl bg-${color}-500/20 text-${color}-400 mr-4`}>{icon}</div>
-      <div>
-        <div className="text-sm font-bold">{title}</div>
-        <div className="text-xs text-slate-400">{status}</div>
-      </div>
     </div>
   );
 }

@@ -1,19 +1,17 @@
 export const NetworkPhysics = {
-  calculateLatency: (floor) => {
-    const baseLatency = 2; // ms
-    const floorPenalty = floor * 0.5; // Signal travel time
-    const jitter = Math.random() * 5;
-    return (baseLatency + floorPenalty + jitter).toFixed(2);
-  },
-  
-  simulatePacketLoss: (isHighTraffic) => {
-    const threshold = isHighTraffic ? 0.05 : 0.001; 
-    return Math.random() < threshold;
+  // ... (previous logic)
+
+  // New Security Logic
+  threatScenarios: {
+    lateralMovement: {
+      origin: "Floor 07 (Guest Wi-Fi)",
+      target: "MDF Core Switch",
+      type: "Unauthorized VLAN Hop",
+      color: "text-red-500"
+    }
   },
 
-  handshakeSteps: [
-    "SYN (Hey, you there?)",
-    "SYN-ACK (Yeah, I'm here!)",
-    "ACK (Cool, let's talk!)"
-  ]
+  calculateThreatLevel: (isBreached) => {
+    return isBreached ? (Math.random() * 40 + 60).toFixed(0) : (Math.random() * 2).toFixed(0);
+  }
 };
